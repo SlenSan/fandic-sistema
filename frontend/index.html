@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FANDIC — Sistema de Gestión</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Página de login a pantalla completa */
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a5fa3 0%, #2B7EC1 50%, #4d9fd4 100%);
+      padding: 24px;
+    }
+
+    .login-logo {
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .login-logo img {
+      height: 100px;
+      width: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 10px 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .login-box {
+      background: white;
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    .login-box h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--azul-oscuro);
+      margin-bottom: 6px;
+    }
+
+    .login-box .subtitle {
+      color: var(--gris-texto);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    .login-tabs {
+      display: flex;
+      border-radius: 8px;
+      background: var(--gris-claro);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .login-tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--gris-texto);
+      transition: all 0.2s;
+    }
+
+    .login-tab.active {
+      background: var(--azul-medio);
+      color: white;
+    }
+
+    .login-footer {
+      margin-top: 24px;
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.83rem;
+    }
+
+    /* Dashboard posterior al login */
+    .app-page { display: none; flex-direction: column; min-height: 100vh; }
+    .app-page.visible { display: flex; }
+  </style>
+</head>
+<body style="background: var(--gris-fondo); padding: 0;">
+
+  <!-- ===== PANTALLA DE LOGIN ===== -->
+  <div class="login-page" id="pantalla-login">
+    <div class="login-logo">
+      <img src="assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+    </div>
+
+    <div class="login-box">
+      <h2>Sistema de Gestión</h2>
+      <p class="subtitle">Acceso exclusivo para administradores FANDIC</p>
+
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="switchTab('login')">Iniciar Sesión</button>
+        <button class="login-tab" onclick="switchTab('registro')">Registrar Admin</button>
+      </div>
+
+      <!-- Tab Login -->
+      <div id="tab-login">
+        <div id="alerta-login" class="alert alert-error hidden"></div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="login-correo" placeholder="admin@fandic.org" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleLogin()" id="btn-login">
+          Iniciar Sesión
+        </button>
+      </div>
+
+      <!-- Tab Registro -->
+      <div id="tab-registro" style="display:none;">
+        <div id="alerta-registro" class="alert alert-error hidden"></div>
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="reg-nombre" placeholder="Nombre Apellido" />
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="reg-correo" placeholder="correo@fandic.org" />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="handleRegistro()" id="btn-registro">
+          Crear Cuenta de Administrador
+        </button>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      © FANDIC — Fundación Amigos de los Niños con Discapacidad para su Inclusión en la Comunidad
+    </div>
+  </div>
+
+  <!-- ===== APLICACIÓN PRINCIPAL (después del login) ===== -->
+  <div class="app-page" id="pantalla-app">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <a href="#" class="navbar-brand" onclick="irInicio(); return false;">
+          <img src="assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+          <span>Sistema de Gestión</span>
+        </a>
+        <div class="navbar-links">
+          <a href="#" onclick="irInicio(); return false;" id="nav-inicio">Inicio</a>
+          <span id="nav-user-name" class="hidden"></span>
+          <a href="#" onclick="Auth.logout(); return false;" class="btn-nav-outline">Cerrar Sesión</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CONTENIDO DINÁMICO -->
+    <main style="flex:1; padding: 40px 0;">
+      <div class="container" id="contenido-principal">
+        <!-- Se llena dinámicamente -->
+      </div>
+    </main>
+
+    <footer>© FANDIC. Todos los derechos reservados.</footer>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    // ---- Tabs de login ----
+    function switchTab(tab) {
+      document.getElementById('tab-login').style.display    = tab === 'login'    ? 'block' : 'none';
+      document.getElementById('tab-registro').style.display = tab === 'registro' ? 'block' : 'none';
+      document.querySelectorAll('.login-tab').forEach((el, i) => {
+        el.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'registro'));
+      });
+    }
+
+    // ---- Login ----
+    async function handleLogin() {
+      const correo = document.getElementById('login-correo').value.trim();
+      const pass   = document.getElementById('login-password').value;
+      const alerta = document.getElementById('alerta-login');
+      const btn    = document.getElementById('btn-login');
+
+      alerta.classList.add('hidden');
+      btn.textContent = 'Iniciando...';
+      btn.disabled = true;
+
+      try {
+        await Auth.login(correo, pass);
+        mostrarApp();
+      } catch (e) {
+        alerta.textContent = e.message;
+        alerta.classList.remove('hidden');
+      } finally {
+        btn.textContent = 'Iniciar Sesión';
+        btn.disabled = false;
+      }
+    }
+
+    // ---- Registro ----
+    async function handleRegistro() {
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const correo = document.getElementById('reg-correo').value.trim();
+      const pass   = document.getElementById('reg-password').value;
+      const alerta = document.getElementById('alerta-registro');
+      const btn    = document.getElementById('btn-registro');
+
+      alerta.classList.add('hidden');
+
+      if (!nombre || !correo || !pass) {
+        alerta.textContent = 'Todos los campos son obligatorios';
+        alerta.classList.remove('hidden');
+        alerta.className = 'alert alert-error';
+        return;
+      }
+
+      btn.textContent = 'Creando cuenta...';
+      btn.disabled = true;
+
+      try {
+        await Auth.registrar(nombre, correo, pass);
+        alerta.textContent = '✅ Cuenta creada correctamente. Ahora puedes iniciar sesión.';
+        alerta.className = 'alert alert-success';
+        alerta.classList.remove('hidden');
+        switchTab('login');
+      } catch (e) {
+        alerta.textContent = e.message;
+        alerta.className = 'alert alert-error';
+        alerta.classList.remove('hidden');
+      } finally {
+        btn.textContent = 'Crear Cuenta de Administrador';
+        btn.disabled = false;
+      }
+    }
+
+    // ---- Mostrar app después del login ----
+    function mostrarApp() {
+      document.getElementById('pantalla-login').style.display = 'none';
+      document.getElementById('pantalla-app').classList.add('visible');
+      const user = Auth.getUser();
+      const nameEl = document.getElementById('nav-user-name');
+      if (nameEl && user) {
+        nameEl.textContent = '👤 ' + user.nombre.split(' ')[0];
+        nameEl.classList.remove('hidden');
+      }
+      renderMenuPrincipal();
+    }
+
+    // ---- Menú principal con las 3 secciones ----
+    function irInicio() { renderMenuPrincipal(); }
+
+    function renderMenuPrincipal() {
+      const c = document.getElementById('contenido-principal');
+      c.innerHTML = `
+        <div class="hero">
+          <h1>Bienvenido al Sistema de Gestión FANDIC</h1>
+          <p>Seleccione la sección a la que desea acceder</p>
+        </div>
+        <div class="menu-grid">
+          <a class="menu-card" href="pages/proyectos-menu.html">
+            <div class="menu-icon azul">📂</div>
+            <h3>Proyectos Universidades</h3>
+            <p>Registro, evidencias y búsqueda de proyectos universitarios</p>
+          </a>
+          <a class="menu-card" href="pages/informes-luz-verde.html">
+            <div class="menu-icon verde">💡</div>
+            <h3>Informes Luz Verde</h3>
+            <p>Gestión de informes mensuales y anuales del programa Luz Verde</p>
+          </a>
+          <a class="menu-card" href="pages/informes-rbc.html">
+            <div class="menu-icon naranja">♿</div>
+            <h3>Informes RBC</h3>
+            <p>Gestión de informes mensuales y anuales del programa RBC</p>
+          </a>
+        </div>`;
+    }
+
+    // ---- Al cargar: verificar sesión ----
+    document.addEventListener('DOMContentLoaded', () => {
+      if (Auth.isLoggedIn() && Auth.isAdmin()) {
+        mostrarApp();
+      }
+
+      // Enter en campos de login
+      ['login-correo','login-password'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => {
+          if (e.key === 'Enter') handleLogin();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

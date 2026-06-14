@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="page-wrapper">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.png" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Proyectos</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <a href="login.html" class="btn-login active">Iniciar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="action-bar">
+    <div class="action-bar-inner">
+      <span style="color:rgba(255,255,255,0.6);font-size:0.85rem;">Acceso al sistema</span>
+    </div>
+  </div>
+
+  <!-- CONTENIDO -->
+  <main>
+    <div class="container">
+      <div style="max-width:480px;margin:0 auto;">
+
+        <!-- Tabs -->
+        <div class="modal-tabs mt-24" style="margin-bottom:0;border-radius:8px 8px 0 0;">
+          <button class="modal-tab active" id="tab-login" onclick="mostrarTab('login')">Iniciar Sesión</button>
+          <button class="modal-tab" id="tab-registro" onclick="mostrarTab('registro')">Registrarse</button>
+        </div>
+
+        <!-- Panel Login -->
+        <div class="card" style="border-radius:0 0 12px 12px;border-top:none;">
+          <div class="card-body" id="panel-login">
+            <h2 style="color:var(--azul-oscuro);margin-bottom:20px;font-size:1.3rem;">Iniciar Sesión</h2>
+            <div id="alert-login"></div>
+
+            <div class="form-group">
+              <label for="login-correo">Correo Electrónico</label>
+              <input type="email" id="login-correo" placeholder="correo@ejemplo.com" />
+            </div>
+            <div class="form-group">
+              <label for="login-pass">Contraseña</label>
+              <input type="password" id="login-pass" placeholder="••••••••" />
+              <a href="#" class="link-small">¿Olvidaste tu contraseña?</a>
+            </div>
+            <button class="btn btn-primary btn-full mt-16" onclick="doLogin()">Iniciar Sesión</button>
+          </div>
+
+          <!-- Panel Registro -->
+          <div class="card-body hidden" id="panel-registro">
+            <h2 style="color:var(--azul-oscuro);margin-bottom:20px;font-size:1.3rem;">Crear Cuenta</h2>
+            <div id="alert-registro"></div>
+
+            <div class="form-group">
+              <label for="reg-nombre">Nombre Completo</label>
+              <input type="text" id="reg-nombre" placeholder="Juan Pérez" />
+            </div>
+            <div class="form-group">
+              <label for="reg-correo">Correo Electrónico</label>
+              <input type="email" id="reg-correo" placeholder="correo@ejemplo.com" />
+            </div>
+            <div class="form-group">
+              <label for="reg-pass">Contraseña</label>
+              <input type="password" id="reg-pass" placeholder="••••••••" />
+            </div>
+            <div class="form-group">
+              <label for="reg-pass2">Confirmar Contraseña</label>
+              <input type="password" id="reg-pass2" placeholder="••••••••" />
+            </div>
+            <div class="alert alert-info" style="font-size:0.82rem;">
+              ℹ️ Las cuentas nuevas se crean con rol <strong>estudiante</strong>. Un administrador puede cambiar el rol.
+            </div>
+            <button class="btn btn-primary btn-full mt-16" onclick="doRegistro()">Registrarse</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+
+  <script src="../js/auth.js"></script>
+  <script>
+    function mostrarTab(tab) {
+      document.getElementById('panel-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('panel-registro').classList.toggle('hidden', tab !== 'registro');
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-registro').classList.toggle('active', tab !== 'login');
+    }
+
+    function mostrarAlerta(id, msg, tipo = 'error') {
+      document.getElementById(id).innerHTML =
+        `<div class="alert alert-${tipo}">${msg}</div>`;
+    }
+
+    async function doLogin() {
+      const correo = document.getElementById('login-correo').value.trim();
+      const pass   = document.getElementById('login-pass').value;
+      if (!correo || !pass) {
+        mostrarAlerta('alert-login', '⚠️ Completa todos los campos.');
+        return;
+      }
+      try {
+        await Auth.login(correo, pass);
+        window.location.href = '../index.html';
+      } catch (err) {
+        mostrarAlerta('alert-login', '❌ ' + err.message);
+      }
+    }
+
+    async function doRegistro() {
+      const nombre = document.getElementById('reg-nombre').value.trim();
+      const correo = document.getElementById('reg-correo').value.trim();
+      const pass   = document.getElementById('reg-pass').value;
+      const pass2  = document.getElementById('reg-pass2').value;
+
+      if (!nombre || !correo || !pass || !pass2) {
+        mostrarAlerta('alert-registro', '⚠️ Completa todos los campos.');
+        return;
+      }
+      if (pass !== pass2) {
+        mostrarAlerta('alert-registro', '❌ Las contraseñas no coinciden.');
+        return;
+      }
+      try {
+        await Auth.registrar(nombre, correo, pass);
+        window.location.href = '../index.html';
+      } catch (err) {
+        mostrarAlerta('alert-registro', '❌ ' + err.message);
+      }
+    }
+
+    // Enter en campos
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const panelLogin = !document.getElementById('panel-login').classList.contains('hidden');
+        panelLogin ? doLogin() : doRegistro();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrar Informe — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden"></span>
+        <a href="#" onclick="Auth.logout(); return false;" class="btn-nav-outline">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb" id="breadcrumb-nav"></div>
+
+      <div class="page-header">
+        <h1 id="page-title">📝 Registrar Informe</h1>
+        <p id="page-subtitle">Complete la información del informe y adjunte los archivos de evidencia</p>
+      </div>
+
+      <div id="alerta-global" class="alert hidden" style="margin-bottom:20px;"></div>
+
+      <form id="form-informe" onsubmit="return false;">
+        <!-- ---- DATOS DEL INFORME ---- -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <h2>Datos del Informe</h2>
+            <p>Información principal del informe a registrar</p>
+          </div>
+          <div class="card-body">
+
+            <div class="form-group">
+              <label>Tipo de Informe *</label>
+              <div class="tipo-tabs">
+                <button type="button" class="tipo-tab active" id="tab-mensual" onclick="setTipo('mensual')">📅 Mensual</button>
+                <button type="button" class="tipo-tab" id="tab-anual" onclick="setTipo('anual')">📆 Anual</button>
+              </div>
+              <input type="hidden" id="tipo-informe" value="mensual" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="anio">Año *</label>
+                <select id="anio">
+                  <!-- generado por JS -->
+                </select>
+              </div>
+              <div class="form-group" id="grupo-mes">
+                <label for="mes">Mes *</label>
+                <select id="mes">
+                  <option value="1">Enero</option>
+                  <option value="2">Febrero</option>
+                  <option value="3">Marzo</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Mayo</option>
+                  <option value="6">Junio</option>
+                  <option value="7">Julio</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Septiembre</option>
+                  <option value="10">Octubre</option>
+                  <option value="11">Noviembre</option>
+                  <option value="12">Diciembre</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="titulo">Título del Informe *</label>
+              <input type="text" id="titulo" placeholder="Ej: Informe de actividades — Enero 2025" />
+            </div>
+
+            <div class="form-group">
+              <label for="descripcion">Descripción / Resumen</label>
+              <textarea id="descripcion" rows="4" placeholder="Resumen de las actividades, logros y observaciones del período..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---- EVIDENCIAS ---- -->
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <h2>📎 Evidencias del Informe</h2>
+            <p>Suba los documentos e imágenes del informe. Puede subir múltiples archivos. El sistema acepta archivos grandes (hasta 500 MB por archivo).</p>
+          </div>
+          <div class="card-body">
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('archivos-input').click()">
+              <input type="file" id="archivos-input" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.mp4,.avi,.mov,.zip,.rar" style="display:none;" onchange="manejarArchivos(this.files)" />
+              <div class="upload-icon">📂</div>
+              <div class="upload-title">Haga clic para seleccionar archivos</div>
+              <p>o arrastre y suelte aquí</p>
+              <p style="margin-top:8px; font-size:0.8rem; color: var(--azul-medio);">
+                Formatos: PDF, Word, Excel, PowerPoint, imágenes (JPG, PNG), videos, ZIP<br/>
+                Tamaño máximo: 1 GB por archivo
+              </p>
+            </div>
+
+            <div class="file-list" id="file-list"></div>
+
+            <div class="upload-progress" id="upload-progress">
+              <p style="font-size:0.85rem; color:var(--gris-texto); margin-bottom:6px;" id="progress-label">Subiendo archivos...</p>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-end">
+          <a href="#" id="btn-cancelar" class="btn btn-secondary">Cancelar</a>
+          <button type="button" class="btn btn-primary" onclick="guardarInforme()" id="btn-guardar">
+            💾 Guardar Informe
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    const params  = new URLSearchParams(window.location.search);
+    const programa = params.get('programa') || 'luz_verde';
+    const informeEditando =
+    params.get('editar');
+    let archivosSeleccionados = [];
+
+    const NOMBRES_PROGRAMA = {
+      luz_verde: { nombre: 'Luz Verde', emoji: '💡', menu: 'informes-luz-verde.html' },
+      rbc:       { nombre: 'RBC',       emoji: '♿', menu: 'informes-rbc.html' }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Auth.isLoggedIn()) { window.location.href = '../index.html'; return; }
+
+      const info = NOMBRES_PROGRAMA[programa] || NOMBRES_PROGRAMA.luz_verde;
+
+      // Breadcrumb
+      document.getElementById('breadcrumb-nav').innerHTML = `
+        <a href="../index.html">🏠 Inicio</a><span>›</span>
+        <a href="${info.menu}">${info.emoji} Informes ${info.nombre}</a>
+        <span>›</span><span>Registrar Informe</span>`;
+
+      document.getElementById('page-title').textContent = `📝 Registrar Informe — ${info.nombre}`;
+      document.getElementById('btn-cancelar').href = info.menu;
+
+      // Poblar años
+      const anioSel = document.getElementById('anio');
+      const hoy = new Date().getFullYear();
+      for (let y = hoy; y >= 2015; y--) {
+        const opt = document.createElement('option');
+        opt.value = y; opt.textContent = y;
+        anioSel.appendChild(opt);
+      }
+
+      // Mes actual
+      document.getElementById('mes').value = new Date().getMonth() + 1;
+
+      // Drag & drop
+      const zone = document.getElementById('upload-zone');
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        manejarArchivos(e.dataTransfer.files);
+      });
+      if (informeEditando) {
+       cargarInforme();
+      }
+    });
+    async function cargarInforme() {
+
+  try {
+
+    const informe =
+      await ApiService.getInforme(informeEditando);
+
+    document.getElementById('titulo').value =
+      informe.titulo || '';
+
+    document.getElementById('descripcion').value =
+      informe.descripcion || '';
+
+    document.getElementById('anio').value =
+      informe.anio;
+
+    if (informe.tipo === 'anual') {
+      setTipo('anual');
+    } else {
+      setTipo('mensual');
+      document.getElementById('mes').value =
+        informe.mes || 1;
+    }
+
+    document.getElementById('page-title').textContent =
+      '✏️ Editar Informe';
+
+    document.getElementById('btn-guardar').innerHTML =
+      '💾 Actualizar Informe';
+
+  } catch (err) {
+
+    mostrarAlerta(
+      'Error cargando informe: ' + err.message,
+      'error'
+    );
+
+  }
+
+}
+
+    function setTipo(tipo) {
+      document.getElementById('tipo-informe').value = tipo;
+      document.getElementById('tab-mensual').classList.toggle('active', tipo === 'mensual');
+      document.getElementById('tab-anual').classList.toggle('active', tipo === 'anual');
+      document.getElementById('grupo-mes').style.display = tipo === 'mensual' ? 'block' : 'none';
+    }
+
+    function manejarArchivos(files) {
+      Array.from(files).forEach(f => {
+        if (!archivosSeleccionados.find(x => x.name === f.name && x.size === f.size)) {
+          archivosSeleccionados.push(f);
+        }
+      });
+      renderFileList();
+    }
+
+    function renderFileList() {
+      const list = document.getElementById('file-list');
+      if (archivosSeleccionados.length === 0) { list.innerHTML = ''; return; }
+      list.innerHTML = archivosSeleccionados.map((f, i) => `
+        <div class="file-item">
+          <span style="font-size:1.2rem;">${iconoArchivo(f.name)}</span>
+          <span class="file-name">${f.name}</span>
+          <span class="file-size">${formatBytes(f.size)}</span>
+          <button class="file-remove" onclick="quitarArchivo(${i})" title="Quitar">✕</button>
+        </div>`).join('');
+    }
+
+    function quitarArchivo(idx) {
+      archivosSeleccionados.splice(idx, 1);
+      renderFileList();
+    }
+
+    function iconoArchivo(nombre) {
+      const ext = nombre.split('.').pop().toLowerCase();
+      if (['jpg','jpeg','png','gif'].includes(ext)) return '🖼️';
+      if (['mp4','avi','mov'].includes(ext)) return '🎥';
+      if (['pdf'].includes(ext)) return '📄';
+      if (['doc','docx'].includes(ext)) return '📝';
+      if (['xls','xlsx'].includes(ext)) return '📊';
+      if (['ppt','pptx'].includes(ext)) return '📑';
+      if (['zip','rar'].includes(ext)) return '🗜️';
+      return '📎';
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+      return (bytes/(1024*1024)).toFixed(1) + ' MB';
+    }
+
+    async function guardarInforme() {
+      const titulo = document.getElementById('titulo').value.trim();
+      const anio   = document.getElementById('anio').value;
+      const tipo   = document.getElementById('tipo-informe').value;
+      const mes    = document.getElementById('mes').value;
+      const desc   = document.getElementById('descripcion').value.trim();
+      const alerta = document.getElementById('alerta-global');
+      const btn    = document.getElementById('btn-guardar');
+
+      alerta.classList.add('hidden');
+
+      if (!titulo || !anio) {
+        mostrarAlerta('Título y año son obligatorios.', 'error');
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append('programa', programa);
+      fd.append('tipo', tipo);
+      fd.append('anio', anio);
+      fd.append('titulo', titulo);
+      fd.append('descripcion', desc);
+      if (tipo === 'mensual') fd.append('mes', mes);
+      archivosSeleccionados.forEach(f => fd.append('archivos', f));
+
+      btn.textContent = 'Guardando...';
+      btn.disabled = true;
+
+      // Mostrar barra de progreso
+      if (archivosSeleccionados.length > 0) {
+        const prog = document.getElementById('upload-progress');
+        prog.style.display = 'block';
+        let pct = 0;
+        const interval = setInterval(() => {
+          pct = Math.min(pct + 5, 90);
+          document.getElementById('progress-fill').style.width = pct + '%';
+          document.getElementById('progress-label').textContent =
+            `Subiendo archivos... ${pct}%`;
+        }, 300);
+
+        try {
+
+    if (informeEditando) {
+
+      await ApiService.actualizarInforme(
+        informeEditando,
+        fd
+      );
+
+    } else {
+
+      await ApiService.crearInforme(fd);
+
+    }
+
+    clearInterval(interval);
+
+    document.getElementById('progress-fill').style.width =
+      '100%';
+
+    document.getElementById('progress-label').textContent =
+      '✅ ¡Guardado correctamente!';
+
+    btn.textContent = '✅ Guardado';
+    btn.disabled = true;
+
+    setTimeout(() => mostrarExito(), 500);
+
+  } catch (e) {
+
+    clearInterval(interval);
+
+    mostrarAlerta(
+      e.message,
+      'error'
+    );
+
+    btn.textContent = '💾 Guardar Informe';
+    btn.disabled = false;
+  }
+
+} else {
+
+  try {
+
+    if (informeEditando) {
+
+      await ApiService.actualizarInforme(
+        informeEditando,
+        fd
+      );
+
+    } else {
+
+      await ApiService.crearInforme(fd);
+
+    }
+
+    btn.textContent = '✅ Guardado';
+    btn.disabled = true;
+
+    mostrarExito();
+
+  } catch (e) {
+
+    mostrarAlerta(
+      e.message,
+      'error'
+    );
+
+    btn.textContent = '💾 Guardar Informe';
+    btn.disabled = false;
+  }
+}}
+
+    function mostrarExito() {
+  const btn = document.getElementById('btn-guardar');
+
+  // Actualizar botón
+  btn.textContent = '✅ Guardado';
+  btn.disabled = true;
+
+  // Mostrar mensaje de éxito
+  mostrarAlerta(
+    'Informe registrado correctamente.',
+    'success'
+  );
+
+  // Reiniciar barra de progreso
+  const progress = document.getElementById('upload-progress');
+  if (progress) {
+    progress.style.display = 'none';
+  }
+
+  // Recargar la página después de 2 segundos
+  setTimeout(() => {
+    location.reload();
+  }, 2000);
+}
+
+    function mostrarAlerta(msg, tipo) {
+  const el = document.getElementById('alerta-global');
+
+  el.textContent =
+    (tipo === 'error' ? '❌ ' : '✅ ') + msg;
+
+  el.className =
+    `alert alert-${tipo === 'error' ? 'error' : 'success'}`;
+
+  el.classList.remove('hidden');
+
+  el.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest'
+  });
+}
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyectos Universidades — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden"></span>
+        <a href="#" onclick="Auth.logout(); return false;" class="btn-nav-outline">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../index.html">🏠 Inicio</a>
+        <span>›</span>
+        <span>Proyectos Universidades</span>
+      </div>
+
+      <div class="page-header">
+        <h1>📂 Proyectos Universidades</h1>
+        <p>Gestione los proyectos de práctica de universidades asociadas a FANDIC</p>
+      </div>
+
+      <div class="submenu-grid">
+        <a class="submenu-card" href="registrar-proyecto.html">
+          <div class="sub-icon">📝</div>
+          <h4>Registrar Proyecto</h4>
+          <p>Crea un nuevo proyecto universitario con todos sus datos</p>
+        </a>
+        <a class="submenu-card" href="subir-evidencia.html">
+          <div class="sub-icon">📎</div>
+          <h4>Subir Evidencias</h4>
+          <p>Adjunta documentos, fotos u otros archivos a un proyecto existente</p>
+        </a>
+        <a class="submenu-card" href="buscar-proyectos.html">
+          <div class="sub-icon">🔍</div>
+          <h4>Buscar Proyectos</h4>
+          <p>Consulta y filtra todos los proyectos registrados</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+  <script src="../js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Auth.isLoggedIn()) window.location.href = '../index.html';
+    });
+  </script>
+</body>
+</html>

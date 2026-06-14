@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subir Evidencia — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="page-wrapper">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden" style="color:rgba(255,255,255,0.75);font-size:0.88rem;padding:0 8px;"></span>
+        <a href="../pages/login.html" id="nav-login" class="btn-login">Iniciar Sesión</a>
+        <a href="#" id="nav-logout" class="hidden" onclick="Auth.logout();return false;">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">🏠 Inicio</a><span>›</span><a href="proyectos-menu.html">📂 Proyectos</a><span>›</span><span>Subir Evidencia</span></div>
+
+      <div class="card" style="max-width:600px;margin:0 auto;">
+        <div class="card-header">
+          <h2>Subir Evidencia</h2>
+          <p>Adjunta archivos a un proyecto registrado</p>
+        </div>
+        <div class="card-body">
+          <div id="alert-ev"></div>
+
+          <div class="form-group">
+            <label for="ev-proyecto">Seleccione el Proyecto *</label>
+            <select id="ev-proyecto">
+              <option value="">Cargando proyectos...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-tipo">Tipo de Archivo *</label>
+            <select id="ev-tipo">
+              <option value="">Seleccione el tipo</option>
+              <option>Informe</option>
+              <option>Presentación</option>
+              <option>Fotografía</option>
+              <option>Video</option>
+              <option>Contrato</option>
+              <option>Certificado</option>
+              <option>Otro</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Archivo *</label>
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('ev-archivo').click()">
+              <div class="upload-icon">⬆️</div>
+              <p id="upload-text">Arrastra y suelta tus archivos aquí<br/>o haz clic para seleccionar</p>
+              <button type="button" class="btn btn-outline btn-sm" style="pointer-events:none;">Seleccionar Archivos</button>
+            </div>
+            <input type="file" id="ev-archivo" class="hidden" multiple
+              accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4"
+              onchange="archivoSeleccionado(this)" />
+            <p style="font-size:0.78rem;color:var(--gris-texto);margin-top:6px;">
+              Formatos permitidos: PDF, DOC, DOCX, PPT, PPTX, JPG, PNG, MP4 (Máximo 1 GB)
+            </p>
+          </div>
+
+          <div class="flex-end mt-16">
+            <a href="../index.html" class="btn btn-secondary">Cancelar</a>
+            <button class="btn btn-primary" onclick="subirEvidencia()">⬆ Subir Evidencia</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.requireWrite()) {
+        window.location.href = '../pages/login.html';
+        return;
+      }
+      await cargarProyectos();
+
+      // Drag & drop
+      const zone = document.getElementById('upload-zone');
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const file = e.dataTransfer.files;
+        if (file.length > 0) {
+          document.getElementById('ev-archivo').files = files;
+          procesarArchivo(files);
+      }});
+    });
+
+    function verificarYIr(tipo) {
+      if (!Auth.canWrite()) { Auth.showLoginRequired(); return; }
+      window.location.href = tipo === 'registrar' ? 'registrar-proyecto.html' : 'subir-evidencia.html';
+    }
+
+    async function cargarProyectos() {
+      const sel = document.getElementById('ev-proyecto');
+      try {
+        const proyectos = await ApiService.getProyectos();
+        sel.innerHTML = '<option value="">Seleccione un proyecto</option>' +
+          proyectos.map(p => `<option value="${p._id}">${p.nombre}</option>`).join('');
+      } catch {
+        sel.innerHTML = '<option value="">Error al cargar proyectos</option>';
+      }
+    }
+
+    function archivoSeleccionado(input) {
+      if (input.files[0]) procesarArchivo(input.files[0]);
+    }
+
+    function archivoSeleccionado(input) {
+      if (input.files.length > 0) {
+        document.getElementById('upload-text').innerHTML =
+        `✅ ${input.files.length} archivo(s) seleccionado(s)`;
+      }
+    }
+
+    function procesarArchivo (files) {
+      let total = 0;
+      for (const file of files) {
+        if (file.size > 1024 * 1024 * 1024) {
+          mostrarAlerta('❌ El archivo ${file.name} supera el límite de 1 GB.');
+        return;
+        }
+        total++;
+      }
+
+      document.getElementById('upload-text').innerHTML =
+      `✅ ${input.files.length} archivo(s) seleccionado(s)`;
+    }
+        
+
+    function mostrarAlerta(msg, tipo = 'error') {
+      document.getElementById('alert-ev').innerHTML =
+        `<div class="alert alert-${tipo}">${msg}</div>`;
+    }
+
+    async function subirEvidencia() {
+      const proyectoId = document.getElementById('ev-proyecto').value;
+      const tipoArchivo = document.getElementById('ev-tipo').value;
+      const archivoInput = document.getElementById('ev-archivo');
+
+      if (!proyectoId || !tipoArchivo || archivoInput.files.length ===0) {
+        mostrarAlerta('⚠️ Completa todos los campos y selecciona un archivo.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('proyectoId', proyectoId);
+      formData.append('tipoArchivo', tipoArchivo);
+      for (const archivo of archivoInput.files) {
+        formData.append('archivos', archivo);
+      }
+
+      try {
+      await ApiService.subirEvidencia(formData);
+
+      mostrarAlerta('✅ Evidencia subida exitosamente.', 'success');
+
+      document.getElementById('ev-proyecto').value = '';
+      document.getElementById('ev-tipo').value = '';
+      document.getElementById('ev-archivo').value = '';
+
+      document.getElementById('upload-text').innerHTML =
+        'Arrastra y suelta tu archivo aquí<br>o haz clic para seleccionar';
+
+      } catch (err) {
+        mostrarAlerta('❌ ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

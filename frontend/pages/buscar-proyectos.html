@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscar Proyectos — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden"></span>
+        <a href="#" onclick="Auth.logout(); return false;" class="btn-nav-outline">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../index.html">🏠 Inicio</a>
+        <span>›</span>
+        <a href="proyectos-menu.html">Proyectos</a>
+        <span>›</span>
+        <span>Búsqueda</span>
+      </div>
+
+      <div class="page-header">
+        <h1>🔍 Buscar Proyectos</h1>
+        <p>Consulte los proyectos universitarios registrados en FANDIC</p>
+      </div>
+
+      <div class="search-section">
+        <h2>Filtros de búsqueda</h2>
+        <div class="search-box">
+          <input type="text" id="input-busqueda" placeholder="Nombre, estudiante, palabras clave, ciudad..." />
+          <button class="btn btn-primary" onclick="buscar()">🔍 Buscar</button>
+          <button class="btn btn-secondary" onclick="limpiar()">✕ Limpiar</button>
+        </div>
+      </div>
+
+      <div id="resultado-container" class="hidden">
+        <div class="card">
+          <div class="card-header flex-between">
+            <div>
+              <h2 id="titulo-resultado">Resultados</h2>
+              <p id="subtitulo-resultado"></p>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre del Proyecto</th>
+                    <th>Estudiante</th>
+                    <th>Universidad</th>
+                    <th>Ciudad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="estado-inicial" class="text-center mt-32" style="color:var(--gris-texto);">
+        <p style="font-size:2.5rem;">🔍</p>
+        <p style="margin-top:12px;">Use el buscador para encontrar proyectos, o deje vacío y presione Buscar para ver todos.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Auth.isLoggedIn()) window.location.href = '../index.html';
+      document.getElementById('input-busqueda').addEventListener('keydown', e => {
+        if (e.key === 'Enter') buscar();
+      });
+    });
+
+    async function buscar() {
+      const q = document.getElementById('input-busqueda').value.trim();
+      const tbody = document.getElementById('tabla-body');
+      const container = document.getElementById('resultado-container');
+      document.getElementById('estado-inicial').classList.add('hidden');
+      container.classList.remove('hidden');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="padding:24px;">Cargando...</td></tr>';
+
+      try {
+        const proyectos = await ApiService.getProyectos(q);
+        document.getElementById('titulo-resultado').textContent = q ? `Resultados para: "${q}"` : 'Todos los proyectos';
+        document.getElementById('subtitulo-resultado').textContent = `${proyectos.length} proyecto(s) encontrado(s)`;
+
+        if (proyectos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="padding:24px;">No se encontraron proyectos.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = proyectos.map(p => `
+          <tr>
+            <td>${p.nombre}</td>
+            <td>${p.estudiante?.nombre || '—'}</td>
+            <td>${p.universidad?.nombre || '—'}</td>
+            <td>${p.ciudad || '—'}</td>
+            <td><span class="badge badge-${(p.estado||'').toLowerCase()}">${p.estado || '—'}</span></td>
+            <td style="display:flex;gap:6px;">
+              <a href="detalle-proyecto.html?id=${p._id}" class="btn btn-outline btn-sm">👁 Ver</a>
+            </td>
+          </tr>`).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:24px;color:var(--rojo-text);">Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    function limpiar() {
+      document.getElementById('input-busqueda').value = '';
+      document.getElementById('resultado-container').classList.add('hidden');
+      document.getElementById('estado-inicial').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscar Informes — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    /* Galería fotográfica */
+    .galeria {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .galeria-foto {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--gris-claro);
+      border: 1px solid var(--azul-borde);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .galeria-foto:hover {
+      transform: scale(1.04);
+      box-shadow: var(--sombra-hover);
+    }
+
+    .galeria-foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .galeria-foto .foto-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(26, 95, 163, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    .galeria-foto:hover .foto-overlay { opacity: 1; }
+
+    /* Modal de foto ampliada */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .lightbox.active { display: flex; }
+
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: 8px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.88rem;
+      text-align: center;
+      max-width: 600px;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px; right: 24px;
+      background: none; border: none;
+      color: white; font-size: 2rem;
+      cursor: pointer; opacity: 0.8;
+    }
+
+    .lightbox-close:hover { opacity: 1; }
+
+    /* Docs (no imágenes) */
+    .docs-lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden"></span>
+        <a href="#" onclick="Auth.logout(); return false;" class="btn-nav-outline">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb" id="breadcrumb-nav"></div>
+
+      <div class="page-header flex-between" style="flex-wrap:wrap; gap:12px;">
+        <div>
+          <h1 id="page-title">📅 Buscar Informes</h1>
+          <p id="page-subtitle">Filtre los informes por año y tipo</p>
+        </div>
+        <a id="btn-registrar" href="#" class="btn btn-primary">+ Nuevo Informe</a>
+      </div>
+
+      <!-- Filtros -->
+      <div class="search-section">
+        <h2>Filtrar informes</h2>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+          <div>
+            <label style="font-size:0.83rem;font-weight:700;color:var(--azul-oscuro);display:block;margin-bottom:4px;">Tipo</label>
+            <div class="tipo-tabs" style="margin-bottom:0;">
+              <button class="tipo-tab active" id="ftab-todos"   onclick="setFiltroTipo('')">Todos</button>
+              <button class="tipo-tab"        id="ftab-mensual" onclick="setFiltroTipo('mensual')">Mensual</button>
+              <button class="tipo-tab"        id="ftab-anual"   onclick="setFiltroTipo('anual')">Anual</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.83rem;font-weight:700;color:var(--azul-oscuro);display:block;margin-bottom:4px;">Año</label>
+            <select id="sel-anio" onchange="cargarInformes()" style="padding:9px 14px; border:1.5px solid var(--azul-borde); border-radius:8px; font-family:Nunito,sans-serif; font-size:0.93rem; outline:none;">
+              <option value="">Todos los años</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="contenido-informes">
+        <div class="text-center mt-32" style="color:var(--gris-texto);">
+          <p style="font-size:2rem;">⏳</p>
+          <p style="margin-top:8px;">Cargando informes...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Lightbox para fotos -->
+  <div class="lightbox" id="lightbox" onclick="cerrarLightbox(event)">
+    <button class="lightbox-close" onclick="cerrarLightbox()">✕</button>
+    <img id="lightbox-img" src="" alt="" />
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </div>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    const params   = new URLSearchParams(window.location.search);
+    const programa = params.get('programa') || 'luz_verde';
+    let filtroTipo = '';
+
+    const NOMBRES_MES = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                         'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+    const EXT_IMAGEN = ['jpg','jpeg','png','gif','webp','bmp'];
+    const EXT_VIDEO  = ['mp4','avi','mov','mkv','webm'];
+
+    const INFO = {
+      luz_verde: { nombre: 'Luz Verde', emoji: '💡', menu: 'informes-luz-verde.html' },
+      rbc:       { nombre: 'RBC',       emoji: '♿', menu: 'informes-rbc.html' }
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!Auth.isLoggedIn()) { window.location.href = '../index.html'; return; }
+
+      const info = INFO[programa] || INFO.luz_verde;
+      document.getElementById('breadcrumb-nav').innerHTML = `
+        <a href="../index.html">🏠 Inicio</a><span>›</span>
+        <a href="${info.menu}">${info.emoji} Informes ${info.nombre}</a>
+        <span>›</span><span>Buscar por Año</span>`;
+      document.getElementById('page-title').textContent   = `📅 Informes ${info.nombre}`;
+      document.getElementById('btn-registrar').href       = `registrar-informe.html?programa=${programa}`;
+
+      try {
+        const anios = await ApiService.getAniosInforme(programa);
+        const sel = document.getElementById('sel-anio');
+        anios.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a; opt.textContent = a;
+          sel.appendChild(opt);
+        });
+      } catch(e) {}
+
+      cargarInformes();
+    });
+
+    function setFiltroTipo(tipo) {
+      filtroTipo = tipo;
+      ['todos','mensual','anual'].forEach(t => {
+        document.getElementById(`ftab-${t}`).classList.toggle('active',
+          (tipo === '' && t === 'todos') || tipo === t);
+      });
+      cargarInformes();
+    }
+
+    async function cargarInformes() {
+      const anio = document.getElementById('sel-anio').value;
+      const cont = document.getElementById('contenido-informes');
+      cont.innerHTML = '<div class="text-center mt-32" style="color:var(--gris-texto);"><p>Cargando...</p></div>';
+
+      try {
+        let informes = await ApiService.getInformes(programa, anio);
+        if (filtroTipo) informes = informes.filter(i => i.tipo === filtroTipo);
+
+        if (informes.length === 0) {
+          cont.innerHTML = `<div class="text-center mt-32" style="color:var(--gris-texto);">
+            <p style="font-size:2rem;">📭</p>
+            <p style="margin-top:8px;">No hay informes registrados para este filtro.</p>
+          </div>`;
+          return;
+        }
+
+        // Agrupar por año
+        const porAnio = {};
+        informes.forEach(i => {
+          if (!porAnio[i.anio]) porAnio[i.anio] = [];
+          porAnio[i.anio].push(i);
+        });
+
+        cont.innerHTML = Object.keys(porAnio).sort((a,b)=>b-a).map(anio => `
+          <div style="margin-bottom:36px;">
+            <h2 style="font-size:1.2rem; font-weight:800; color:var(--azul-oscuro); margin-bottom:14px; display:flex; align-items:center; gap:10px; border-bottom: 2px solid var(--azul-borde); padding-bottom:10px;">
+              📅 ${anio}
+              <span style="font-size:0.83rem; font-weight:600; color:var(--gris-texto);">${porAnio[anio].length} informe(s)</span>
+            </h2>
+            ${porAnio[anio].map(i => renderInformeCard(i)).join('')}
+          </div>`).join('');
+
+      } catch(e) {
+        cont.innerHTML = `<div class="alert alert-error">Error al cargar: ${e.message}</div>`;
+      }
+    }
+
+    function esImagen(nombre) {
+      if (!nombre) return false;
+      const ext = nombre.split('.').pop().toLowerCase();
+      return EXT_IMAGEN.includes(ext);
+    }
+
+    function esVideo(nombre) {
+      if (!nombre) return false;
+      const ext = nombre.split('.').pop().toLowerCase();
+      return EXT_VIDEO.includes(ext);
+    }
+
+    function renderInformeCard(i) {
+      const tipoLabel = i.tipo === 'mensual'
+        ? `${NOMBRES_MES[i.mes] || ''} ${i.anio}`
+        : `Anual ${i.anio}`;
+
+      const evidencias = i.evidencias || [];
+
+      // Separar fotos/videos de documentos
+      const fotos = evidencias.filter(e => esImagen(e.nombreArchivo));
+      const videos = evidencias.filter(e => esVideo(e.nombreArchivo));
+      const docs   = evidencias.filter(e => !esImagen(e.nombreArchivo) && !esVideo(e.nombreArchivo));
+
+      const totalEv = evidencias.length;
+
+      // Sección de galería fotográfica
+      const galeriaHTML = fotos.length > 0 ? `
+        <div style="margin-top:14px;">
+          <p style="font-size:0.82rem; font-weight:700; color:var(--azul-oscuro); margin-bottom:8px;">
+            📸 Evidencia fotográfica (${fotos.length} foto${fotos.length > 1 ? 's' : ''})
+          </p>
+          <div class="galeria">
+            ${fotos.map(f => `
+              <div class="galeria-foto" onclick="abrirLightbox('http://localhost:5000${f.rutaArchivo}', '${(f.nombreOriginal || f.nombreArchivo).replace(/'/g,"\\'")}')">
+                <img src="http://localhost:5000${f.rutaArchivo}"
+                     alt="${f.nombreOriginal || f.nombreArchivo}"
+                     loading="lazy"
+                     onerror="this.parentElement.innerHTML='<div style=\\'display:flex;align-items:center;justify-content:center;height:100%;font-size:2rem;\\'>🖼️</div>'" />
+                <div class="foto-overlay">🔍</div>
+              </div>`).join('')}
+          </div>
+        </div>` : '';
+
+      // Sección de videos
+      const videosHTML = videos.length > 0 ? `
+        <div style="margin-top:14px;">
+          <p style="font-size:0.82rem; font-weight:700; color:var(--azul-oscuro); margin-bottom:8px;">
+            🎥 Videos (${videos.length})
+          </p>
+          <div class="docs-lista">
+            ${videos.map(v => `
+              <a class="evidencia-chip" href="http://localhost:5000${v.rutaArchivo}" target="_blank">
+                🎥 ${v.nombreOriginal || v.nombreArchivo}
+              </a>`).join('')}
+          </div>
+        </div>` : '';
+
+      // Sección de documentos
+      const docsHTML = docs.length > 0 ? `
+        <div style="margin-top:14px;">
+          <p style="font-size:0.82rem; font-weight:700; color:var(--azul-oscuro); margin-bottom:8px;">
+            📎 Documentos (${docs.length})
+          </p>
+          <div class="docs-lista">
+            ${docs.map(d => `
+              <a class="evidencia-chip" href="http://localhost:5000${d.rutaArchivo}" target="_blank" title="${d.nombreOriginal || d.nombreArchivo}">
+                ${iconoExt(d.nombreArchivo)} ${d.nombreOriginal || d.nombreArchivo}
+              </a>`).join('')}
+          </div>
+        </div>` : '';
+
+      const sinEvidencias = totalEv === 0
+        ? `<p style="font-size:0.82rem; color:var(--gris-texto); margin-top:10px; font-style:italic;">Sin evidencias adjuntas</p>`
+        : '';
+
+      return `
+        <div class="informe-card">
+          <div class="informe-meta">
+            <span class="badge badge-${i.tipo}">${i.tipo === 'mensual' ? '📅 Mensual' : '📆 Anual'}</span>
+            <span style="font-size:0.82rem; color:var(--gris-texto);">${tipoLabel}</span>
+            ${totalEv > 0 ? `<span style="font-size:0.78rem; color:var(--azul-medio); font-weight:700;">${totalEv} archivo(s) adjunto(s)</span>` : ''}
+          </div>
+          <h3>${i.titulo}</h3>
+          ${i.descripcion ? `<p style="margin-top:6px; color:var(--gris-texto); font-size:0.9rem;">${i.descripcion}</p>` : ''}
+          ${galeriaHTML}
+          ${videosHTML}
+          ${docsHTML}
+          ${sinEvidencias}
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--gris-claro); display:flex; gap:8px; flex-wrap:wrap;">
+             <a href="registrar-informe.html?programa=${programa}&editar=${i._id}"
+              class="btn btn-outline btn-sm">
+              ✏️ Editar
+             </a>
+
+            <button class="btn btn-danger btn-sm"
+                    onclick="eliminarInforme('${i._id}')">
+                    🗑 Eliminar
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function iconoExt(nombre) {
+      if (!nombre) return '📎';
+      const ext = nombre.split('.').pop().toLowerCase();
+      if (EXT_IMAGEN.includes(ext)) return '🖼️';
+      if (EXT_VIDEO.includes(ext))  return '🎥';
+      if (ext === 'pdf')            return '📄';
+      if (['doc','docx'].includes(ext)) return '📝';
+      if (['xls','xlsx'].includes(ext)) return '📊';
+      if (['ppt','pptx'].includes(ext)) return '📑';
+      if (['zip','rar'].includes(ext))  return '🗜️';
+      return '📎';
+    }
+
+    function abrirLightbox(src, caption) {
+      document.getElementById('lightbox-img').src     = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarLightbox(e) {
+      if (e && e.target !== document.getElementById('lightbox') &&
+          !e.target.classList.contains('lightbox-close')) return;
+      document.getElementById('lightbox').classList.remove('active');
+      document.getElementById('lightbox-img').src = '';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') cerrarLightbox({target: document.getElementById('lightbox')});
+    });
+
+    async function eliminarInforme(id) {
+      if (!confirm('¿Está seguro de que desea eliminar este informe? Esta acción no se puede deshacer.')) return;
+      try {
+        await ApiService.eliminarInforme(id);
+        cargarInformes();
+      } catch(e) {
+        alert('Error al eliminar: ' + e.message);
+      }
+    }
+
+    function editarInforme(id) {
+
+    window.location.href =
+      `registrar-informe.html?programa=${programa}&editar=${id}`;
+
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informes Luz Verde — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden"></span>
+        <a href="#" onclick="Auth.logout(); return false;" class="btn-nav-outline">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../index.html">🏠 Inicio</a><span>›</span><span>Informes Luz Verde</span>
+      </div>
+
+      <div class="page-header">
+        <h1>💡 Programa Luz Verde — Informes</h1>
+        <p>Gestione los informes mensuales y anuales del programa Luz Verde</p>
+      </div>
+
+      <div class="submenu-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); margin-bottom: 40px;">
+        <a class="submenu-card" href="registrar-informe.html?programa=luz_verde">
+          <div class="sub-icon">📝</div>
+          <h4>Registrar Informe</h4>
+          <p>Crea un nuevo informe mensual o anual y sube sus evidencias</p>
+        </a>
+        <a class="submenu-card" href="buscar-informes.html?programa=luz_verde">
+          <div class="sub-icon">📅</div>
+          <h4>Buscar por Año</h4>
+          <p>Consulta y descarga los informes ordenados por año</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+  <script src="../js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Auth.isLoggedIn()) window.location.href = '../index.html';
+    });
+  </script>
+</body>
+</html>

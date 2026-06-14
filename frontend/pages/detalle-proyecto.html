@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle del Proyecto — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="page-wrapper">
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden" style="color:rgba(255,255,255,0.75);font-size:0.88rem;padding:0 8px;"></span>
+        <a href="../pages/login.html" id="nav-login" class="btn-login">Iniciar Sesión</a>
+        <a href="#" id="nav-logout" class="hidden" onclick="Auth.logout();return false;">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <a href="../index.html" class="back-link">← Volver</a>
+      <div id="contenido-proyecto">
+        <p style="color:var(--gris-texto);">Cargando proyecto...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    function verificarYIr(tipo) {
+      if (!Auth.canWrite()) { Auth.showLoginRequired(); return; }
+      window.location.href = tipo === 'registrar' ? 'registrar-proyecto.html' : 'subir-evidencia.html';
+    }
+
+    function badge(estado) {
+      const e = (estado || 'Pendiente').toLowerCase();
+      return `<span class="badge badge-${e}">${estado || 'Pendiente'}</span>`;
+    }
+
+    function campo(label, valor) {
+      if (!valor) return '';
+      return `<div class="form-group">
+        <label style="font-size:0.8rem;color:var(--azul-oscuro);font-weight:700;">${label}</label>
+        <p style="color:var(--gris-texto);font-size:0.93rem;line-height:1.6;">${valor}</p>
+      </div>`;
+    }
+
+    async function cargarProyecto() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) {
+        document.getElementById('contenido-proyecto').innerHTML =
+          '<div class="alert alert-error">ID de proyecto no especificado.</div>';
+        return;
+      }
+
+      try {
+        const p = await ApiService.getProyecto(id);
+        const isAdmin = Auth.isAdmin();
+
+        document.getElementById('contenido-proyecto').innerHTML = `
+          <div class="card">
+            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <h2>${p.nombre}</h2>
+                <p>Tipo: ${p.tipo || '—'} &nbsp;|&nbsp; Ciudad: ${p.ciudad || '—'}</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${badge(p.estado)}
+                ${isAdmin ? `
+                  <select id="sel-estado" onchange="cambiarEstado('${p._id}', this.value)" style="padding:6px 10px;border-radius:6px;border:1.5px solid var(--azul-borde);font-family:'Nunito',sans-serif;font-size:0.85rem;">
+                    <option ${p.estado==='Pendiente'?'selected':''}>Pendiente</option>
+                    <option ${p.estado==='Aprobado'?'selected':''}>Aprobado</option>
+                    <option ${p.estado==='Rechazado'?'selected':''}>Rechazado</option>
+                  </select>` : ''}
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;">
+                ${campo('Número de Contrato', p.numeroContrato)}
+                ${campo('Fecha de Inicio', p.fechaInicio)}
+                ${campo('Fecha de Finalización', p.fechaFin)}
+                ${campo('Beneficiarios', p.numBeneficiarios)}
+              </div>
+              ${campo('Objetivo', p.objetivo)}
+              ${campo('Metodología', p.metodologia)}
+              ${campo('Resultados', p.resultados)}
+              ${p.palabrasClave?.length ? `
+                <div class="form-group">
+                  <label style="font-size:0.8rem;color:var(--azul-oscuro);font-weight:700;">Palabras Clave</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                    ${p.palabrasClave.map(k => `<span class="badge" style="background:var(--azul-suave);color:var(--azul-oscuro);">${k}</span>`).join('')}
+                  </div>
+                </div>` : ''}
+
+              <!-- Estudiante -->
+              <h3 style="color:var(--azul-medio);font-size:1rem;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);">Estudiante</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;">
+                ${campo('Nombre', p.estudiante?.nombre)}
+                ${campo('Documento', p.estudiante?.documento)}
+                ${campo('Programa Académico', p.estudiante?.programaAcademico)}
+                ${campo('Semestre', p.estudiante?.semestre)}
+                ${campo('Correo', p.estudiante?.correo)}
+              </div>
+
+              <!-- Universidad -->
+              <h3 style="color:var(--azul-medio);font-size:1rem;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);">Universidad</h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;">
+                ${campo('Nombre', p.universidad?.nombre)}
+                ${campo('Inicio Convenio', p.universidad?.fechaInicioConvenio)}
+                ${campo('Fin Convenio', p.universidad?.fechaFinConvenio)}
+              </div>
+
+              <!-- Evidencias -->
+              <h3 style="color:var(--azul-medio);font-size:1rem;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);">Evidencias</h3>
+              <div id="evidencias-container"><p style="color:var(--gris-texto);font-size:0.9rem;">Cargando...</p></div>
+
+              <!-- Acciones admin -->
+              ${isAdmin ? `
+                <div class="flex-end mt-24" style="border-top:1px solid var(--gris-claro);padding-top:20px;">
+                  <a href="registrar-proyecto.html?editar=${p._id}" class="btn btn-outline">✏️ Editar</a>
+                  <button class="btn btn-danger" onclick="eliminarProyecto('${p._id}')">🗑 Eliminar</button>
+                </div>` : ''}
+            </div>
+          </div>`;
+
+        // Cargar evidencias
+        try {
+          const evidencias = await ApiService.getEvidencias(id);
+          const ec = document.getElementById('evidencias-container');
+          if (!evidencias.length) {
+            ec.innerHTML = '<p style="color:var(--gris-texto);font-size:0.9rem;">Sin evidencias registradas.</p>';
+          } else {
+            ec.innerHTML = `
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Tipo</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${evidencias.map(e => `
+                      <tr>
+                        <td>${e.nombreOriginal || e.nombreArchivo}</td>
+                        <td>${e.tipoArchivo}</td>
+                        <td>
+                          <button
+                            class="btn btn-outline btn-sm"
+                            onclick="window.open('http://localhost:5000${e.rutaArchivo}', '_blank')">
+                            👁️ Visualizar
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>`;
+          }
+        } catch { /* silencioso */ }
+
+      } catch (err) {
+        document.getElementById('contenido-proyecto').innerHTML =
+          `<div class="alert alert-error">❌ ${err.message}</div>`;
+      }
+    }
+
+    async function cambiarEstado(id, estado) {
+      try {
+        await ApiService.cambiarEstado(id, estado);
+        alert(`Estado actualizado a: ${estado}`);
+        location.reload();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function eliminarProyecto(id) {
+      if (!confirm('¿Estás seguro de que deseas eliminar este proyecto? Esta acción no se puede deshacer.')) return;
+      try {
+        await ApiService.eliminarProyecto(id);
+        alert('Proyecto eliminado.');
+        window.location.href = '../index.html';
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    cargarProyecto();
+  </script>
+</body>
+</html>

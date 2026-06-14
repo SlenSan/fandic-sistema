@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registrar Proyecto — FANDIC</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body class="page-wrapper">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="navbar-brand">
+        <img src="../assets/logo-fandic.jpg" alt="FANDIC" onerror="this.style.display='none'" />
+        <span>Sistema de Gestión</span>
+      </a>
+      <div class="navbar-links">
+        <a href="../index.html">Inicio</a>
+        <span id="nav-user-name" class="hidden" style="color:rgba(255,255,255,0.75);font-size:0.88rem;padding:0 8px;"></span>
+        <a href="../pages/login.html" id="nav-login" class="btn-login">Iniciar Sesión</a>
+        <a href="#" id="nav-logout" class="hidden" onclick="Auth.logout();return false;">Cerrar Sesión</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <main>
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">🏠 Inicio</a><span>›</span><a href="proyectos-menu.html">📂 Proyectos</a><span>›</span><span>Registrar Proyecto</span></div>
+
+      <div class="card" style="max-width:800px;margin:0 auto;">
+        <div class="card-header">
+          <h2>Registro de Proyecto</h2>
+          <p>Completa la información del proyecto de práctica</p>
+        </div>
+        <div class="card-body">
+          <div id="alert-form"></div>
+
+          <!-- Datos del proyecto -->
+          <h3 style="color:var(--azul-medio);font-size:1rem;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);">
+            Información del Proyecto
+          </h3>
+
+          <div class="form-group">
+            <label>Nombre del Proyecto *</label>
+            <input type="text" id="f-nombre" placeholder="Ingrese el nombre del proyecto" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tipo de Proyecto *</label>
+              <select id="f-tipo">
+                <option value="">Seleccione el tipo</option>
+                <option>Investigación</option>
+                <option>Extensión</option>
+                <option>Desarrollo comunitario</option>
+                <option>Educativo</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Número de Contrato</label>
+              <input type="text" id="f-contrato" placeholder="Ej: CON-2025-001" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fecha de Inicio *</label>
+              <input type="date" id="f-fecha-inicio" />
+            </div>
+            <div class="form-group">
+              <label>Fecha de Finalización *</label>
+              <input type="date" id="f-fecha-fin" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ciudad *</label>
+              <input type="text" id="f-ciudad" placeholder="Ej: Bucaramanga" />
+            </div>
+            <div class="form-group">
+              <label>Número de Beneficiarios</label>
+              <input type="number" id="f-beneficiarios" placeholder="0" min="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Objetivo del Proyecto *</label>
+            <textarea id="f-objetivo" placeholder="Describa el objetivo del proyecto"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Metodología</label>
+            <textarea id="f-metodologia" placeholder="Describa la metodología a utilizar"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Resultados Esperados</label>
+            <textarea id="f-resultados" placeholder="Describa los resultados esperados"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Palabras Clave (separadas por coma)</label>
+            <input type="text" id="f-keywords" placeholder="Ej: educación, inclusión, comunidad" />
+          </div>
+
+          <!-- Datos del estudiante -->
+          <h3 style="color:var(--azul-medio);font-size:1rem;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);">
+            Datos del Estudiante
+          </h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nombre del Estudiante *</label>
+              <input type="text" id="e-nombre" placeholder="Nombre completo" />
+            </div>
+            <div class="form-group">
+              <label>Documento</label>
+              <input type="text" id="e-documento" placeholder="Número de documento" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Programa Académico</label>
+              <input type="text" id="e-programa" placeholder="Ej: Ingeniería de Sistemas" />
+            </div>
+            <div class="form-group">
+              <label>Semestre</label>
+              <input type="number" id="e-semestre" placeholder="Ej: 8" min="1" max="12" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Correo del Estudiante</label>
+            <input type="email" id="e-correo" placeholder="correo@universidad.edu.co" />
+          </div>
+
+          <!-- Datos de la universidad -->
+          <h3 style="color:var(--azul-medio);font-size:1rem;margin:24px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--gris-claro);">
+            Datos de la Universidad
+          </h3>
+
+          <div class="form-group">
+            <label>Nombre de la Universidad *</label>
+            <input type="text" id="u-nombre" placeholder="Nombre de la institución" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Inicio Convenio</label>
+              <input type="date" id="u-inicio" />
+            </div>
+            <div class="form-group">
+              <label>Fin Convenio</label>
+              <input type="date" id="u-fin" />
+            </div>
+          </div>
+
+          <!-- Botones -->
+          <div class="flex-end mt-24">
+            <a href="proyectos-menu.html" class="btn btn-secondary">Cancelar</a>
+            <button class="btn btn-primary" onclick="guardarProyecto()">💾 Guardar Proyecto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>© FANDIC. Todos los derechos reservados.</footer>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    // Guardia: solo admin y estudiante
+    document.addEventListener('DOMContentLoaded', async () => {
+
+      if (!Auth.requireWrite()) {
+        window.location.href = '../pages/login.html';
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      proyectoEditando = params.get('editar');
+
+      if (proyectoEditando) {
+        document.querySelector('.card-header h2').textContent = 'Editar Proyecto';
+
+        try {
+          const p = await ApiService.getProyecto(proyectoEditando);
+
+          document.getElementById('f-nombre').value = p.nombre || '';
+          document.getElementById('f-tipo').value = p.tipo || '';
+          document.getElementById('f-contrato').value = p.numeroContrato || '';
+          document.getElementById('f-fecha-inicio').value = p.fechaInicio || '';
+          document.getElementById('f-fecha-fin').value = p.fechaFin || '';
+          document.getElementById('f-ciudad').value = p.ciudad || '';
+          document.getElementById('f-beneficiarios').value = p.numBeneficiarios || '';
+          document.getElementById('f-objetivo').value = p.objetivo || '';
+          document.getElementById('f-metodologia').value = p.metodologia || '';
+          document.getElementById('f-resultados').value = p.resultados || '';
+          document.getElementById('f-keywords').value =
+            (p.palabrasClave || []).join(', ');
+
+          document.getElementById('e-nombre').value =
+            p.estudiante?.nombre || '';
+
+          document.getElementById('e-documento').value =
+            p.estudiante?.documento || '';
+
+          document.getElementById('e-programa').value =
+            p.estudiante?.programaAcademico || '';
+
+          document.getElementById('e-semestre').value =
+            p.estudiante?.semestre || '';
+
+          document.getElementById('e-correo').value =
+            p.estudiante?.correo || '';
+
+          document.getElementById('u-nombre').value =
+            p.universidad?.nombre || '';
+
+          document.getElementById('u-inicio').value =
+            p.universidad?.fechaInicioConvenio || '';
+
+          document.getElementById('u-fin').value =
+            p.universidad?.fechaFinConvenio || '';
+
+        } catch (err) {
+          mostrarAlerta('❌ Error al cargar el proyecto: ' + err.message);
+        }
+      }
+    });
+
+    function verificarYIr(tipo) {
+      if (!Auth.canWrite()) { Auth.showLoginRequired(); return; }
+      window.location.href = tipo === 'registrar' ? 'registrar-proyecto.html' : 'subir-evidencia.html';
+    }
+
+    function mostrarAlerta(msg, tipo = 'error') {
+      document.getElementById('alert-form').innerHTML =
+        `<div class="alert alert-${tipo}">${msg}</div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function guardarProyecto() {
+      try {
+      const nombre = document.getElementById('f-nombre').value.trim();
+      const tipo   = document.getElementById('f-tipo').value;
+      const ciudad = document.getElementById('f-ciudad').value.trim();
+      const fechaInicio = document.getElementById('f-fecha-inicio').value;
+      const fechaFin    = document.getElementById('f-fecha-fin').value;
+      const objetivo    = document.getElementById('f-objetivo').value.trim();
+      const eNombre     = document.getElementById('e-nombre').value.trim();
+      const uNombre     = document.getElementById('u-nombre').value.trim();
+
+      if (!nombre || !tipo || !ciudad || !fechaInicio || !fechaFin || !objetivo || !eNombre || !uNombre) {
+        mostrarAlerta('⚠️ Completa todos los campos obligatorios (*).');
+        return;
+      }
+
+      const keywords = document.getElementById('f-keywords').value
+        .split(',').map(k => k.trim()).filter(Boolean);
+
+      const payload = {
+        nombre, tipo, ciudad, objetivo,
+        numeroContrato:    document.getElementById('f-contrato').value.trim(),
+        fechaInicio,
+        fechaFin,
+        metodologia:       document.getElementById('f-metodologia').value.trim(),
+        resultados:        document.getElementById('f-resultados').value.trim(),
+        numBeneficiarios:  parseInt(document.getElementById('f-beneficiarios').value) || 0,
+        palabrasClave:     keywords,
+        estado:            'Pendiente',
+        estudiante: {
+          nombre:           eNombre,
+          documento:        document.getElementById('e-documento').value.trim(),
+          programaAcademico:document.getElementById('e-programa').value.trim(),
+          semestre:         parseInt(document.getElementById('e-semestre').value) || null,
+          correo:           document.getElementById('e-correo').value.trim()
+        },
+        universidad: {
+          nombre:              uNombre,
+          fechaInicioConvenio: document.getElementById('u-inicio').value,
+          fechaFinConvenio:    document.getElementById('u-fin').value
+        }
+      };
+
+      if (proyectoEditando) {
+
+      await ApiService.actualizarProyecto(
+        proyectoEditando,
+        payload
+      );
+
+      mostrarAlerta(
+        '✅ Proyecto actualizado exitosamente.',
+        'success'
+      );
+
+      setTimeout(() => {
+        window.location.href =
+          `detalle-proyecto.html?id=${proyectoEditando}`;
+      }, 1500);
+
+    } else {
+
+      await ApiService.crearProyecto(payload);
+
+      mostrarAlerta(
+        '✅ Proyecto guardado exitosamente.',
+        'success'
+      );
+
+      // Limpiar datos del proyecto
+      document.getElementById('f-nombre').value = '';
+      document.getElementById('f-tipo').value = '';
+      document.getElementById('f-contrato').value = '';
+      document.getElementById('f-fecha-inicio').value = '';
+      document.getElementById('f-fecha-fin').value = '';
+      document.getElementById('f-ciudad').value = '';
+      document.getElementById('f-beneficiarios').value = '';
+      document.getElementById('f-objetivo').value = '';
+      document.getElementById('f-metodologia').value = '';
+      document.getElementById('f-resultados').value = '';
+      document.getElementById('f-keywords').value = '';
+
+      // Limpiar estudiante
+      document.getElementById('e-nombre').value = '';
+      document.getElementById('e-documento').value = '';
+      document.getElementById('e-programa').value = '';
+      document.getElementById('e-semestre').value = '';
+      document.getElementById('e-correo').value = '';
+
+      // Limpiar universidad
+      document.getElementById('u-nombre').value = '';
+      document.getElementById('u-inicio').value = '';
+      document.getElementById('u-fin').value = '';
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+
+  } catch (err) {
+
+    mostrarAlerta(
+      '❌ ' + err.message
+    );
+      }
+    }
+  </script>
+</body>
+</html>
